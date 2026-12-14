@@ -1,138 +1,80 @@
+# BookVerse AI
 
+Ứng dụng nhà sách trực tuyến kết hợp đọc Ebook, chợ sách cũ/mới, hệ thống gợi ý và trợ lý hỏi đáp sách bằng RAG. Phần web xây dựng trên Next.js 15 + PostgreSQL (Prisma, pgvector), tách riêng dịch vụ gợi ý viết bằng FastAPI.
 
-BookVerse AI là nền tảng nhà sách trực tuyến thông minh tích hợp khám phá sách, đọc Ebook, hội viên, chợ sách và hệ thống gợi ý.
-Dự án kết hợp ứng dụng web Next.js với dịch vụ recommendation FastAPI, sử dụng PostgreSQL/Prisma làm tầng dữ liệu chính.
+## Công nghệ sử dụng
 
-🛠️ Công nghệ chính
+- **Web:** Next.js 15, React 19, TypeScript, Tailwind CSS, Auth.js (NextAuth)
+- **Database:** PostgreSQL, Prisma ORM, pgvector
+- **Recommendation / AI service:** FastAPI, Pandas, Scikit-learn, SQLAlchemy
+- **Mobile:** React Native (Expo) trong thư mục `mobile/`
+- **Chạy local & demo:** Docker Compose, PowerShell scripts
 
-Frontend / Web: Next.js 15, React 19, TypeScript, Tailwind CSS
+## Các tính năng chính
 
-Backend: Next.js Server Actions & Route Handlers
+- Tài khoản & phân quyền theo 4 vai trò: Độc giả, Người bán, Kiểm duyệt viên, Quản trị viên.
+- Tìm kiếm, lọc danh mục sách và xem chi tiết đầu sách.
+- Gợi ý sách kết hợp độ phổ biến, nội dung và lịch sử tương tác (chạy qua FastAPI).
+- Trợ lý AI hỏi đáp theo nội dung sách (RAG), tự fallback khi không cấu hình API key ngoài.
+- Trình đọc Ebook trực tuyến: đọc thử, lưu vị trí đang đọc, bookmark và highlight.
+- Gói hội viên mở khóa kho đọc theo thời hạn; chợ sách & trang Seller quản lý listing và đơn hàng.
+- Giỏ hàng, quy trình thanh toán Sandbox/Demo và trang quản trị (người dùng, sách, đơn hàng, audit log).
 
-Database: PostgreSQL, Prisma ORM, pgvector
+## Kiến trúc
 
-AI / Recommendation: FastAPI, Pandas, Scikit-learn, SQLAlchemy
-
-Authentication: Auth.js / NextAuth.js
-
-Mobile: React Native / Expo
-
-Deployment & Demo: Docker Compose
-
-✨ Chức năng nổi bật
-
-Đăng ký, đăng nhập, quên mật khẩu và phân quyền Độc giả / Người bán / Kiểm duyệt / Quản trị viên.
-
-Khám phá, tìm kiếm và xem chi tiết sách theo catalog.
-
-Gợi ý sách dựa trên Popularity + Content + Behavior và dữ liệu tương tác.
-
-Trợ lý AI hỗ trợ hỏi đáp và tìm sách bằng RAG, có cơ chế fallback khi dịch vụ ngoài không khả dụng.
-
-Đọc Ebook online, đọc thử, lưu tiến độ, bookmark và highlight.
-
-Gói hội viên cho phép mở khóa kho đọc theo thời hạn.
-
-Chợ sách và Seller Dashboard hỗ trợ đăng bán, quản lý listing, đơn hàng và doanh thu.
-
-Giỏ hàng, đơn hàng và thanh toán Sandbox/Demo.
-
-Admin Center quản lý người dùng, sách, listing, đơn hàng, hội viên, nội dung và audit log.
-
-🧩 Kiến trúc tổng quan
-
-Browser / Mobile
-       │
-       ▼
+```text
+Browser / Mobile (Expo)
+        │
+        ▼
 Next.js 15 + React 19
- ├─ UI / Server Actions / API Routes
- ├─ Authentication & Authorization
- └─ RAG Assistant
-       │
-       ├──────────────► FastAPI Recommendation Service
-       │
-       ▼
-PostgreSQL + Prisma + pgvector
+  ├─ UI, Server Actions, Route Handlers
+  ├─ Auth & RBAC
+  └─ RAG Assistant
+        │
+        ├──────────────────► FastAPI Recommendation Service (:8800)
+        │
+        ▼
+PostgreSQL + Prisma + pgvector (:55432)
+```
 
-🚀 Chạy nhanh
+## Cách chạy nhanh (môi trường demo cô lập)
 
-Yêu cầu
+Yêu cầu: Node.js 20+, PowerShell 7 (`pwsh`), Docker Desktop (Linux containers).
 
-Node.js 20+
-
-PowerShell 7
-
-Docker Desktop
-
+```powershell
 git clone https://github.com/quoctuan364/bookverse-ai.git
 cd bookverse-ai
 npm run demo:bootstrap
 npm run demo:start
+```
 
-Mở ứng dụng tại:
+Sau khi khởi động, truy cập web tại `http://127.0.0.1:3000` (AI service chạy ở `:8800`, PostgreSQL demo ở `:55432`). Không cần API key OpenAI/Gemini để chạy bản demo.
 
-http://127.0.0.1:3000
+### Tài khoản demo
 
-👤 Tài khoản demo
+| Vai trò | Email | Mật khẩu |
+|---|---|---|
+| Độc giả | `reader.bookverse.demo@gmail.com` | `123456` |
+| Người bán | `seller.bookverse.demo@gmail.com` | `123456` |
+| Kiểm duyệt viên | `moderator.bookverse.demo@gmail.com` | `123456` |
+| Quản trị viên | `admin.bookverse.demo@gmail.com` | `123456` |
 
-Vai trò
+## Kiểm thử
 
-Email
+```powershell
+npm run typecheck
+npm run test:unit
+npm run test:python
+```
 
-Mật khẩu
+## Tài liệu chi tiết
 
-Độc giả
+- [Hướng dẫn cài đặt trên máy sạch](docs/INSTALL_CLEAN_MACHINE.md)
+- [Kiến trúc hệ thống](docs/DEFENSE_ARCHITECTURE.md)
+- [Hướng dẫn chạy demo](docs/DEMO_GUIDE.md)
+- [Trạng thái kiểm chứng & giới hạn hiện tại](docs/CURRENT_STATUS.md)
 
-reader.bookverse.demo@gmail.com
+## Lưu ý
 
-123456
-
-Người bán
-
-seller.bookverse.demo@gmail.com
-
-123456
-
-Kiểm duyệt viên
-
-moderator.bookverse.demo@gmail.com
-
-123456
-
-Quản trị viên
-
-admin.bookverse.demo@gmail.com
-
-123456
-
-Các tài khoản trên chỉ phục vụ môi trường demo của đồ án.
-
-📖 Documentation
-
-Hướng dẫn cài đặt trên máy sạch
-
-Kiến trúc hệ thống
-
-Kịch bản demo bảo vệ
-
-Trạng thái hiện hành của dự án
-
-⚠️ Lưu ý
-
-Thanh toán trong hệ thống sử dụng Sandbox/Demo, không phải giao dịch tiền thật.
-
-Một phần catalog, giá, interaction và dữ liệu đánh giá được sử dụng dưới dạng demo/synthetic data phục vụ đồ án.
-
-Nội dung Ebook minh họa không mặc định được xem là toàn văn tác phẩm gốc.
-
-Các giới hạn và trạng thái kiểm chứng hiện hành được ghi rõ trong docs/CURRENT_STATUS.md.
-
-🎓 Thông tin đồ án
-
-Đề tài: PHÁT TRIỂN NHÀ SÁCH TRỰC TUYẾN THÔNG MINH TÍCH HỢP HỆ THỐNG GỢI Ý (BOOKVERSE AI)
-Sinh viên: Lương Nguyễn Quốc Tuấn
-MSSV: 22050098
-
-<p align="center">
-  <strong>BookVerse AI</strong> — Smart Online Bookstore & Recommendation System
-</p>
+- Luồng thanh toán chạy ở chế độ Sandbox/Demo, không xử lý giao dịch tiền thật.
+- Phần lớn catalog, tương tác và nội dung Ebook minh họa là dữ liệu demo/synthetic phục vụ kiểm thử; chi tiết giới hạn được ghi rõ trong [`docs/CURRENT_STATUS.md`](docs/CURRENT_STATUS.md).
